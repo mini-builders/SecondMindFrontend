@@ -1795,7 +1795,15 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok) { showAuthError(data.detail || 'Signup failed.'); return; }
+      if (!res.ok) {
+        if ((data.detail || '').toLowerCase().includes('already registered')) {
+          showAuthError('This number already has an account — you may have messaged us on WhatsApp. Switch to Log In and use Forgot Password to set a password.');
+          switchTab('login');
+        } else {
+          showAuthError(data.detail || 'Signup failed.');
+        }
+        return;
+      }
       saveSession(data);
     } catch (_) {
       showAuthError('Cannot reach server.');
